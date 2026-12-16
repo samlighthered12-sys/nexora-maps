@@ -1,0 +1,27 @@
+# Entornos Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Entornos Node
+node_modules/
+dist/
+.vite/
+
+# Variables de entorno reales
+.env
+.env.*
+!.env.example
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

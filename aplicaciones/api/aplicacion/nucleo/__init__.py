@@ -1,0 +1,1 @@
+"""Núcleo transversal: configuración, registro y errores."""
