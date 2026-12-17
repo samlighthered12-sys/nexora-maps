@@ -1,4 +1,8 @@
-﻿from fastapi import APIRouter, Depends, status
+﻿"""Rutas HTTP del catálogo."""
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query, status
 
 from aplicacion.nexora_maps.lugares.esquemas import (
     LoteImportacionCrear,
@@ -14,15 +18,32 @@ def obtener_servicio_catalogo() -> ServicioCatalogo:
     return servicio_catalogo
 
 
-enrutador = APIRouter(prefix="/catalogo", tags=["Catálogo"])
+enrutador = APIRouter(
+    prefix="/catalogo",
+    tags=["Catálogo"],
+)
 
 
 @enrutador.get("/categorias")
 async def listar_categorias(
-    servicio: ServicioCatalogo = Depends(obtener_servicio_catalogo),
+    idioma: Literal["es", "en"] = Query(default="es"),
+    aplicacion: Literal[
+        "nexora_maps",
+        "mesa_libre",
+    ] = Query(default="nexora_maps"),
+    servicio: ServicioCatalogo = Depends(
+        obtener_servicio_catalogo
+    ),
 ):
-    return {"total": len(servicio.listar_categorias()),
-            "categorias": servicio.listar_categorias()}
+    categorias = await servicio.listar_categorias(
+        idioma=idioma,
+        aplicacion=aplicacion,
+    )
+
+    return {
+        "total": len(categorias),
+        "categorias": categorias,
+    }
 
 
 @enrutador.post(
@@ -32,6 +53,8 @@ async def listar_categorias(
 )
 async def importar_lote(
     datos: LoteImportacionCrear,
-    servicio: ServicioCatalogo = Depends(obtener_servicio_catalogo),
+    servicio: ServicioCatalogo = Depends(
+        obtener_servicio_catalogo
+    ),
 ):
     return await servicio.importar_lote(datos)
