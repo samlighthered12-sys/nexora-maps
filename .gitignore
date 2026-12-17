@@ -19,3 +19,9 @@ Thumbs.db
 *.log
 *.db
 *.sqlite3
+# Respaldos locales: no subir al repositorio
+respaldos/
+**/respaldos/
+*.backup
+*.backup_*
+*.backup_utf8

@@ -1,4 +1,5 @@
-﻿from fastapi.testclient import TestClient
+from uuid import uuid4
+from fastapi.testclient import TestClient
 
 from aplicacion.principal import app
 
@@ -7,7 +8,7 @@ cliente = TestClient(app)
 
 def datos_lugar():
     return {
-        "nombre": "Restaurante de prueba",
+        "nombre": f"Restaurante de prueba {uuid4().hex[:8]}",
         "categoria": "restaurante",
         "latitud": 20.5888,
         "longitud": -100.3899,
@@ -26,7 +27,7 @@ def test_crear_y_consultar_lugar():
 
     consulta = cliente.get(f"/api/v1/lugares/{identificador}")
     assert consulta.status_code == 200
-    assert consulta.json()["nombre"] == "Restaurante de prueba"
+    assert consulta.json()["nombre"].startswith("Restaurante de prueba ")
 
 
 def test_listar_lugares():

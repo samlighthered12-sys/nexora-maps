@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 from uuid import UUID
 from datetime import datetime, timezone
 
@@ -29,6 +29,52 @@ class RepositorioLugares:
             self._lugares[lugar.identificador] = lugar
             return lugar
 
+
+    async def crear_lote(self, lugares: list[Lugar]) -> list[Lugar]:
+        if not 1 <= len(lugares) <= 20:
+            raise ValueError("Cada lote debe contener entre 1 y 20 lugares.")
+
+        async with self._lock:
+            existentes = list(self._lugares.values())
+            vistos = set()
+
+            for lugar in lugares:
+                clave = (
+                    lugar.nombre.casefold(),
+                    (lugar.ciudad or "").casefold(),
+                    (lugar.direccion or "").casefold(),
+                )
+
+                if clave in vistos:
+                    raise RecursoDuplicado(
+                        "El lote contiene lugares duplicados."
+                    )
+                vistos.add(clave)
+
+                for existente in existentes:
+                    misma_ficha = (
+                        existente.nombre.casefold() == lugar.nombre.casefold()
+                        and existente.ciudad == lugar.ciudad
+                        and existente.direccion == lugar.direccion
+                    )
+                    mismo_externo = (
+                        lugar.identificador_externo
+                        and lugar.fuente_datos
+                        and existente.identificador_externo
+                            == lugar.identificador_externo
+                        and existente.fuente_datos == lugar.fuente_datos
+                    )
+
+                    if misma_ficha or mismo_externo:
+                        raise RecursoDuplicado(
+                            "El lote contiene un lugar que ya existe."
+                        )
+
+            # Se insertan todos únicamente después de validar el lote completo.
+            for lugar in lugares:
+                self._lugares[lugar.identificador] = lugar
+
+            return lugares
     async def obtener(self, identificador: UUID) -> Lugar:
         async with self._lock:
             lugar = self._lugares.get(identificador)
