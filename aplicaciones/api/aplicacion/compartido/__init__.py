@@ -1,0 +1,1 @@
+"""Componentes compartidos de Nexora Maps y Mesa Libre."""
